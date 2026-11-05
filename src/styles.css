@@ -589,10 +589,16 @@ body {
 }
 .standard-doc .field-title { font-weight: bold; margin: 15px 0 6px; display: block; font-size: 11pt; }
 
+
+/* Wide page layout */
+.page-wide { max-width: 99vw !important; width: 99% !important; padding-left: 8px !important; padding-right: 8px !important; }
+
 @media print {
   .no-print, .screen-only { display: none !important; }
   .print-only { display: block !important; }
-  @page { margin: 12mm 15mm; size: A4; }
+  @page { margin: 6mm; size: auto; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
+  .page, .page-wide { padding: 0 !important; max-width: none !important; width: 100% !important; margin: 0 !important; }
   body { background: #fff !important; margin: 0; padding: 0; }
   .app-nav, .app-footer { display: none !important; }
   .page { padding: 0; max-width: none; }

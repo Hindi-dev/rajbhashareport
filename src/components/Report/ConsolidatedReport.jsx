@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { QUARTERS, YEARS, DEFAULT_OFFICE_DETAILS, quarterLabel } from '../../constants/constants';
 import { getCurrentQuarterYear } from '../../utils/helpers';
+import { ComparativeMatrixReport } from './ComparativeMatrixReport';
 
 const num = (v) => parseFloat(v) || 0;
 const val = (v) => (v === undefined || v === null || v === '' ? '0' : v);
@@ -14,6 +15,7 @@ export const ConsolidatedReport = ({ reports = [], selectedSections = [], sectio
   const [year, setYear] = useState(currentYear);
   const [excludedSections, setExcludedSections] = useState([]);
   const [showOfficeEdit, setShowOfficeEdit] = useState(false);
+  const [activeViewMode, setActiveViewMode] = useState('matrix'); // 'matrix' | 'form'
 
   const [officeDetails, setOfficeDetails] = useState(() => {
     try {
@@ -87,11 +89,52 @@ export const ConsolidatedReport = ({ reports = [], selectedSections = [], sectio
   const isPart2Filled = quarter === 'Q4' && Boolean(agg.b2_s1_sub_total || agg.b2_s2i_off_total || agg.b2_s3_comp_total);
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto' }}>
+    <div style={{ maxWidth: activeViewMode === 'matrix' ? '100%' : 950, margin: '0 auto', transition: 'max-width 0.2s ease' }}>
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>← वापस डैशबोर्ड</button>
-        <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--ink)' }}>📑 समेकित रिपोर्ट</h2>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>🖨️ PDF</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>← वापस डैशबोर्ड</button>
+          <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--ink)' }}>📑 समेकित प्रगति रिपोर्ट (Consolidated QPR)</h2>
+        </div>
+
+        {/* View Mode Segment Switcher */}
+        <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: 3, borderRadius: 8, border: '1px solid #cbd5e1' }}>
+          <button
+            type="button"
+            onClick={() => setActiveViewMode('matrix')}
+            style={{
+              padding: '6px 14px',
+              fontSize: 12.5,
+              fontWeight: 700,
+              borderRadius: 6,
+              border: 'none',
+              cursor: 'pointer',
+              background: activeViewMode === 'matrix' ? '#1e3a8a' : 'transparent',
+              color: activeViewMode === 'matrix' ? '#fff' : '#475569',
+              boxShadow: activeViewMode === 'matrix' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+            }}
+          >
+            📊 तुलनात्मक सारणी प्रारूप (31 स्तम्भ)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveViewMode('form')}
+            style={{
+              padding: '6px 14px',
+              fontSize: 12.5,
+              fontWeight: 700,
+              borderRadius: 6,
+              border: 'none',
+              cursor: 'pointer',
+              background: activeViewMode === 'form' ? '#1e3a8a' : 'transparent',
+              color: activeViewMode === 'form' ? '#fff' : '#475569',
+              boxShadow: activeViewMode === 'form' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+            }}
+          >
+            📑 अनुलग्नक-2 प्रपत्र (विवरणात्मक)
+          </button>
+        </div>
+
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>🖨️ PDF प्रिंट</button>
       </div>
 
       <div className="no-print card" style={{ marginBottom: 16 }}>
@@ -205,7 +248,15 @@ export const ConsolidatedReport = ({ reports = [], selectedSections = [], sectio
         </div>
       </div>
 
-      <div className="standard-doc">
+      {activeViewMode === 'matrix' ? (
+        <ComparativeMatrixReport
+          reports={filteredReports}
+          quarter={quarter}
+          year={year}
+          officeDetails={officeDetails}
+        />
+      ) : (
+        <div className="standard-doc">
         <div style={{ textAlign: 'center', marginBottom: 20, borderBottom: '2px solid #0f172a', paddingBottom: 14 }}>
           <div style={{ fontSize: 26 }}>🏛️</div>
           <h1 style={{ fontSize: 18, fontWeight: 800, margin: '4px 0', color: '#0f172a' }}>
@@ -406,6 +457,7 @@ export const ConsolidatedReport = ({ reports = [], selectedSections = [], sectio
           नोट: यह समेकित रिपोर्ट {selectedCount} अनुभागों के {quarterLabel(quarter)} · {year} के आंकड़ों का योग है।
         </p>
       </div>
+      )}
     </div>
   );
 };

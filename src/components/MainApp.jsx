@@ -220,7 +220,7 @@ export const MainApp = () => {
         </div>
       </nav>
 
-      <main className="page">
+      <main className={`page ${view === 'consolidated' ? 'page-wide' : ''}`}>
         {view === 'dashboard' && <RoleDashboard reports={reports} user={profile} setView={setView} sections={sections} />}
         {view === 'form' && (
           <ReportForm

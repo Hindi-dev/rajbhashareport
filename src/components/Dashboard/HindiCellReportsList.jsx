@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { STATUS, QUARTERS, YEARS } from '../../constants/constants';
+import { BulkReportImporterModal } from '../Report/BulkReportImporterModal';
 
 export const HindiCellReportsList = ({ reports = [], sections = [], onEdit, onDelete }) => {
   const [filters, setFilters] = useState({ section: '', status: '', quarter: '', year: '' });
+  const [showImporter, setShowImporter] = useState(false);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -51,10 +53,20 @@ export const HindiCellReportsList = ({ reports = [], sections = [], onEdit, onDe
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" style={{ marginTop: 12 }}
-            onClick={() => setFilters({ section: '', status: '', quarter: '', year: '' })}>
-            फ़िल्टर रीसेट करें
-          </button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, flexWrap: 'wrap', gap: 10 }}>
+            <button type="button" className="btn btn-ghost btn-sm"
+              onClick={() => setFilters({ section: '', status: '', quarter: '', year: '' })}>
+              फ़िल्टर रीसेट करें
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setShowImporter(true)}
+              style={{ background: '#4338ca', fontWeight: 700 }}
+            >
+              📥 Excel / CSV से पुरानी रिपोर्टें आयात करें
+            </button>
+          </div>
         </div>
       </section>
 
@@ -101,6 +113,13 @@ export const HindiCellReportsList = ({ reports = [], sections = [], onEdit, onDe
           </div>
         )}
       </section>
+      <BulkReportImporterModal
+        isOpen={showImporter}
+        onClose={() => setShowImporter(false)}
+        onSuccess={() => window.location.reload()}
+        currentQuarter={filters.quarter || 'Q2'}
+        currentYear={filters.year || '2026'}
+      />
     </div>
   );
 };
