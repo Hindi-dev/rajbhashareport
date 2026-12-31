@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import { APP_VERSION } from '../../constants/constants';
 
 export const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -42,7 +43,7 @@ export const LoginScreen = () => {
             Office of the Principal Director of Audit (PDA), Railway, Mumbai
           </p>
           <div className="audit-login-badge inline-block mt-3 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wide">
-            राजभाषा तिमाही प्रगति रिपोर्ट (QPR) पोर्टल
+            राजभाषा तिमाही प्रगति रिपोर्ट (QPR) पोर्टल · {APP_VERSION}
           </div>
         </header>
 
@@ -132,7 +133,7 @@ export const LoginScreen = () => {
 
       {/* Subtle Attribution Footer on Slate Backdrop */}
       <footer className="px-4 py-3.5 border-t border-slate-800/80 bg-slate-950/35 text-center text-xs text-slate-400 leading-relaxed">
-        Designed and Developed by: <strong className="text-slate-200 font-semibold">Bharat Bhushan</strong>, Senior Translation Officer (STO), Office of the Principal Director of Audit (PDA), Railway, Mumbai.
+        Designed and Developed by: <strong className="text-slate-200 font-semibold">Bharat Bhushan</strong>, Senior Translation Officer (STO), Office of the Principal Director of Audit (PDA), Railway, Mumbai. · <span className="text-slate-300 font-semibold">{APP_VERSION}</span>
       </footer>
     </div>
   );

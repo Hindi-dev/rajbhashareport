@@ -12,7 +12,7 @@ import { ReportForm } from './Report/ReportForm';
 import { ReportPrintView } from './Report/ReportPrintView';
 import { ConsolidatedReport } from './Report/ConsolidatedReport';
 import { LoadingSpinner } from './Common/UIComponents';
-import { ROLES } from '../constants/constants';
+import { ROLES, APP_VERSION } from '../constants/constants';
 import { supabase } from '../supabaseClient';
 import { useToast } from './Common/Toast';
 
@@ -208,7 +208,7 @@ export const MainApp = () => {
         <div className="app-brand">
           <div className="app-brand-mark">🏛️</div>
           <div>
-            <div className="app-brand-title">राजभाषा QPR</div>
+            <div className="app-brand-title">राजभाषा QPR <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.85, marginLeft: 4 }}>{APP_VERSION}</span></div>
             <div className="app-brand-sub">अनुलग्नक-2 · पश्चिम रेलवे</div>
           </div>
         </div>
@@ -279,7 +279,7 @@ export const MainApp = () => {
       </main>
 
       <footer className="app-footer">
-        <span>© 2026 Digital India · राजभाषा QPR पोर्टल · कार्यालय प्रधान निदेशक लेखापरीक्षा, रेलवे, मुंबई</span>
+        <span>© 2026 Digital India · राजभाषा QPR पोर्टल ({APP_VERSION}) · कार्यालय प्रधान निदेशक लेखापरीक्षा, रेलवे, मुंबई</span>
       </footer>
     </div>
   );

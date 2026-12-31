@@ -1,3 +1,5 @@
+export const APP_VERSION = "v2";
+
 export const ROLES = {
   DEO: { label: "DEO/Clerk", icon: "🏢", color: "#4f46e5", bg: "#eef2ff", grad: "linear-gradient(135deg,#4f46e5,#7c3aed)" },
   AAO: { label: "AAO", icon: "🔎", color: "#0284c7", bg: "#f0f9ff", grad: "linear-gradient(135deg,#0284c7,#4f46e5)" },
