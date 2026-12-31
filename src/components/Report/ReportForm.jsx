@@ -17,7 +17,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
   const { profile } = useAuth();
   const [lang, setLang] = useState(defaultLang);
   const t = translations[lang] || translations.hi;
-  const draftKey = `rajbhasha_qpr_draft_${profile?.id || 'anon'}`;
 
   const buildFreshForm = () => {
     const base = { ...EMPTY_FORM, ackId: genId() };
@@ -38,15 +37,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
 
   const [data, setData] = useState(() => {
     if (!initialData) {
-      try {
-        const savedDraft = localStorage.getItem(draftKey);
-        if (savedDraft) {
-          const parsed = JSON.parse(savedDraft);
-          if (parsed && typeof parsed === 'object') {
-            return { ...buildFreshForm(), ...parsed };
-          }
-        }
-      } catch (e) {}
       return buildFreshForm();
     }
     const base = initialData;
@@ -68,7 +58,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [draftSavedAt, setDraftSavedAt] = useState(null);
 
   // Always scroll to top when opening the form or switching steps
   useEffect(() => {
@@ -77,24 +66,12 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
     document.body.scrollTop = 0;
   }, [step, initialData]);
 
-  // Auto-save draft for new reports
+  // Clear any legacy draft keys from localStorage
   useEffect(() => {
-    if (initialData || done) return;
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(draftKey, JSON.stringify(data));
-        setDraftSavedAt(new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }));
-      } catch (e) {}
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [data, initialData, done, draftKey]);
-
-  const handleResetDraft = () => {
-    try { localStorage.removeItem(draftKey); } catch (e) {}
-    setData(buildFreshForm());
-    setDraftSavedAt(null);
-    setStep(0);
-  };
+    try {
+      localStorage.removeItem(`rajbhasha_qpr_draft_${profile?.id || 'anon'}`);
+    } catch (e) {}
+  }, [profile?.id]);
 
   // Synchronous setter with automatic totals & conditional field handling
   const set = (k, v) => {
@@ -222,9 +199,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
         }];
       }
       await onSave(report);
-      if (!initialData) {
-        try { localStorage.removeItem(draftKey); } catch (e) {}
-      }
       setDone(true);
     } catch (err) {
       console.error("Report submission error:", err);
@@ -270,23 +244,7 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             {t.appSubtitle}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {!initialData && draftSavedAt && (
-            <span style={{ fontSize: 11.5, color: "#047857", background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "5px 10px", borderRadius: 8, fontWeight: 650 }}>
-              💾 ड्राफ्ट सुरक्षित ({draftSavedAt})
-            </span>
-          )}
-          {!initialData && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={handleResetDraft}
-              style={{ fontSize: 11.5, border: '1px solid var(--line)', padding: '6px 10px' }}
-              title="नया खाली फॉर्म शुरू करें"
-            >
-              ↺ रीसेट
-            </button>
-          )}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
