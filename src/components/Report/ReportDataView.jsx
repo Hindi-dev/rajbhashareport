@@ -161,10 +161,10 @@ export const ReportDataView = ({ report }) => {
         </p>
       </div>
 
-      {/* Part 9: Certificate & PDF */}
+      {/* Part 9: Mandatory Certificate */}
       <div className="card" style={{ padding: 14 }}>
         <h4 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: 'var(--brand)' }}>
-          📜 भाग 9: अनिवार्य प्रमाण-पत्र एवं हस्ताक्षरित PDF
+          📜 भाग 9: अनिवार्य प्रमाण-पत्र
         </h4>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, fontSize: 13, marginBottom: 12 }}>
           <div><strong>सत्यापनकर्ता का नाम:</strong> {report.b1_cert_name || '—'}</div>
@@ -172,21 +172,22 @@ export const ReportDataView = ({ report }) => {
           <div><strong>दूरभाष:</strong> {report.b1_cert_phone || '—'}</div>
           <div><strong>स्थान एवं दिनांक:</strong> {report.b1_cert_place || '—'}, {report.b1_cert_date || '—'}</div>
         </div>
-        <div>
-          {report.certificate_pdf_url ? (
+        <div style={{ fontSize: 13, fontWeight: 600 }}>
+          {report.b1_cert_agreed ? (
+            <span style={{ color: '#047857' }}>✓ प्रमाण-पत्र घोषणा सत्यापित एवं स्वीकृत</span>
+          ) : (
+            <span style={{ color: '#d97706' }}>⏳ प्रमाण-पत्र घोषणा लंबित</span>
+          )}
+          {report.certificate_pdf_url && (
             <a
               href={report.certificate_pdf_url}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 12 }}
             >
-              📄 हस्ताक्षरित प्रमाण-पत्र PDF देखें / डाउनलोड करें ({report.certificate_pdf_name || 'certificate.pdf'})
+              📄 संलग्न PDF देखें ({report.certificate_pdf_name || 'certificate.pdf'})
             </a>
-          ) : (
-            <span style={{ color: '#dc2626', fontWeight: 600, fontSize: 13 }}>
-              ⚠️ कोई PDF प्रमाण-पत्र संलग्न नहीं है।
-            </span>
           )}
         </div>
       </div>

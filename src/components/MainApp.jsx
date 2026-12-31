@@ -45,12 +45,22 @@ export const MainApp = () => {
     if (payload.b1_s11_special_achievements && !payload.b1_s11_special) {
       payload.b1_s11_special = payload.b1_s11_special_achievements;
     }
+    // Remove frontend-only fields not present in remote Supabase reports table
+    delete payload.b1_s11_special_achievements;
+    delete payload.b1_s9_meeting_held;
+    delete payload.certificate_pdf_url;
+    delete payload.certificate_pdf_name;
+    delete payload.certificate_pdf_size;
+    delete payload.certificate_pdf_uploaded_at;
+
     // Provide compatible columns for Supabase schema
     if (payload.ackId) payload.ackid = payload.ackId;
     delete payload.ack_id; // Postgres table uses 'ackid' or 'ackId', not 'ack_id'
     if (payload.officeNameAddress && !payload.office_name_address) payload.office_name_address = payload.officeNameAddress;
-    if (payload.officerPhone && !payload.officer_phone) payload.officer_phone = payload.officerPhone;
-    if (payload.officerEmail && !payload.officer_email) payload.officer_email = payload.officerEmail;
+    if (payload.officerPhone && !payload.officerphone) payload.officerphone = payload.officerPhone;
+    if (payload.officerEmail && !payload.officeremail) payload.officeremail = payload.officerEmail;
+    delete payload.officer_phone;
+    delete payload.officer_email;
 
     // Never pass invalid or mock uuid strings to postgres uuid columns
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

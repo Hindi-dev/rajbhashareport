@@ -1,17 +1,55 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { EMPTY_FORM, DEFAULT_OFFICE_DETAILS, QUARTERS, YEARS, SECTION_COLORS, isHindiSectionUser, quarterLabel, genId } from '../../constants/constants';
-import { validateReport, hindiPct } from '../../utils/helpers';
+import { validateReport, hindiPct, normalizeDigits } from '../../utils/helpers';
 import { useAuth } from '../../hooks/useAuth';
 import { Inp, Num, Radio, SecCard, Grid, TblInput } from '../Common/UIComponents';
 import { translations } from '../../utils/i18n';
+
+const toNum = (v) => parseFloat(normalizeDigits(v)) || 0;
+const sumFields = (obj, keys) => {
+  const hasAny = keys.some(k => obj[k] !== undefined && obj[k] !== '');
+  if (!hasAny) return '';
+  const total = keys.reduce((acc, k) => acc + toNum(obj[k]), 0);
+  return String(Number(total.toFixed(1)));
+};
 
 export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sections = [], defaultLang = 'hi' }) => {
   const { profile } = useAuth();
   const [lang, setLang] = useState(defaultLang);
   const t = translations[lang] || translations.hi;
+  const draftKey = `rajbhasha_qpr_draft_${profile?.id || 'anon'}`;
+
+  const buildFreshForm = () => {
+    const base = { ...EMPTY_FORM, ackId: genId() };
+    const defaultSec = profile?.section_name && profile.section_name !== 'सभी अनुभाग'
+      ? profile.section_name
+      : (sections[0]?.section_name || "");
+    return {
+      ...base,
+      officeNameAddress: DEFAULT_OFFICE_DETAILS?.officeNameAddress || "",
+      officerPhone: DEFAULT_OFFICE_DETAILS?.officerPhone || "",
+      officerEmail: DEFAULT_OFFICE_DETAILS?.officerEmail || "",
+      section_name: defaultSec,
+      b1_cert_phone: DEFAULT_OFFICE_DETAILS?.officerPhone || "",
+      b1_cert_date: new Date().toISOString().split('T')[0],
+      b1_cert_place: "मुंबई",
+    };
+  };
 
   const [data, setData] = useState(() => {
-    const base = initialData || { ...EMPTY_FORM, ackId: genId() };
+    if (!initialData) {
+      try {
+        const savedDraft = localStorage.getItem(draftKey);
+        if (savedDraft) {
+          const parsed = JSON.parse(savedDraft);
+          if (parsed && typeof parsed === 'object') {
+            return { ...buildFreshForm(), ...parsed };
+          }
+        }
+      } catch (e) {}
+      return buildFreshForm();
+    }
+    const base = initialData;
     const defaultSec = base.section_name || (profile?.section_name && profile.section_name !== 'सभी अनुभाग' ? profile.section_name : (sections[0]?.section_name || ""));
     const merged = {
       ...EMPTY_FORM,
@@ -30,7 +68,74 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const set = (k, v) => setData(d => ({ ...d, [k]: v }));
+  const [draftSavedAt, setDraftSavedAt] = useState(null);
+
+  // Auto-save draft for new reports
+  useEffect(() => {
+    if (initialData || done) return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(data));
+        setDraftSavedAt(new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }));
+      } catch (e) {}
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [data, initialData, done, draftKey]);
+
+  const handleResetDraft = () => {
+    try { localStorage.removeItem(draftKey); } catch (e) {}
+    setData(buildFreshForm());
+    setDraftSavedAt(null);
+    setStep(0);
+  };
+
+  // Synchronous setter with automatic totals & conditional field handling
+  const set = (k, v) => {
+    setData(prev => {
+      const next = { ...prev, [k]: v };
+
+      // Part 1: Auto-sum Section 3(3) total issued
+      if (k === 'b1_s3_bilingual' || k === 'b1_s3_english_only' || k === 'b1_s3_hindi_only') {
+        next.b1_s3_total_issued = sumFields(next, ['b1_s3_bilingual', 'b1_s3_english_only', 'b1_s3_hindi_only']);
+      }
+
+      // Part 2: Auto-sum Rule 5 total received
+      if (k === 'b1_s4_hindi_reply' || k === 'b1_s4_english_reply' || k === 'b1_s4_no_reply_needed') {
+        next.b1_s4_total_received = sumFields(next, ['b1_s4_hindi_reply', 'b1_s4_english_reply', 'b1_s4_no_reply_needed']);
+      }
+
+      // Part 3: Auto-sum English letters received per region
+      if (k === 'b1_s5_ka_hindi_reply' || k === 'b1_s5_ka_eng_reply' || k === 'b1_s5_ka_no_reply') {
+        next.b1_s5_ka_total = sumFields(next, ['b1_s5_ka_hindi_reply', 'b1_s5_ka_eng_reply', 'b1_s5_ka_no_reply']);
+      }
+      if (k === 'b1_s5_kha_hindi_reply' || k === 'b1_s5_kha_eng_reply' || k === 'b1_s5_kha_no_reply') {
+        next.b1_s5_kha_total = sumFields(next, ['b1_s5_kha_hindi_reply', 'b1_s5_kha_eng_reply', 'b1_s5_kha_no_reply']);
+      }
+
+      // Part 4: Auto-sum Originating Correspondence totals per region
+      if (k === 'b1_s6_ka_hindi' || k === 'b1_s6_ka_english') {
+        next.b1_s6_ka_total = sumFields(next, ['b1_s6_ka_hindi', 'b1_s6_ka_english']);
+      }
+      if (k === 'b1_s6_kha_hindi' || k === 'b1_s6_kha_english') {
+        next.b1_s6_kha_total = sumFields(next, ['b1_s6_kha_hindi', 'b1_s6_kha_english']);
+      }
+      if (k === 'b1_s6_ga_hindi' || k === 'b1_s6_ga_english') {
+        next.b1_s6_ga_total = sumFields(next, ['b1_s6_ga_hindi', 'b1_s6_ga_english']);
+      }
+
+      // Part 5: Auto-sum File Noting pages (preserving .5 half-page precision)
+      if (k === 'b1_s7_hindi_pages' || k === 'b1_s7_eng_pages') {
+        next.b1_s7_total_pages = sumFields(next, ['b1_s7_hindi_pages', 'b1_s7_eng_pages']);
+      }
+
+      // Part 7: Clear meeting date if OLIC meeting not held
+      if (k === 'b1_s9_meeting_held' && v === 'नहीं') {
+        next.b1_s9_meeting_date = '';
+      }
+
+      return next;
+    });
+  };
 
   const isQ4 = data.quarter === "Q4";
   const showPart2 = isQ4 && isHindiSectionUser(profile, data.section_name);
@@ -110,6 +215,9 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
         }];
       }
       await onSave(report);
+      if (!initialData) {
+        try { localStorage.removeItem(draftKey); } catch (e) {}
+      }
       setDone(true);
     } catch (err) {
       console.error("Report submission error:", err);
@@ -155,7 +263,23 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             {t.appSubtitle}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          {!initialData && draftSavedAt && (
+            <span style={{ fontSize: 11.5, color: "#047857", background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "5px 10px", borderRadius: 8, fontWeight: 650 }}>
+              💾 ड्राफ्ट सुरक्षित ({draftSavedAt})
+            </span>
+          )}
+          {!initialData && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleResetDraft}
+              style={{ fontSize: 11.5, border: '1px solid var(--line)', padding: '6px 10px' }}
+              title="नया खाली फॉर्म शुरू करें"
+            >
+              ↺ रीसेट
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm"
@@ -365,9 +489,10 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "0 0 12px" }}>{t.part1Desc}</p>
             <Grid cols={2}>
               <Num
-                label={t.part1TotalIssued}
+                label={`${t.part1TotalIssued} (स्वतः गणना)`}
                 value={data.b1_s3_total_issued}
                 onChange={v => set("b1_s3_total_issued", v)}
+                disabled
               />
               <Num
                 label={t.part1Bilingual}
@@ -388,6 +513,12 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
               />
             </Grid>
 
+            {toNum(data.b1_s3_total_issued) > 0 && (
+              <div style={{ marginTop: 10, display: 'inline-block', padding: '6px 12px', background: '#ecfdf5', color: '#065f46', borderRadius: 8, fontSize: 12.5, fontWeight: 700 }}>
+                ✓ धारा 3(3) द्विभाषी/हिंदी अनुपालन: {hindiPct(toNum(data.b1_s3_bilingual) + toNum(data.b1_s3_hindi_only), data.b1_s3_total_issued)}
+              </div>
+            )}
+
             {p1IsMismatch && (
               <div style={{ marginTop: 10, padding: '8px 12px', background: '#fffbeb', color: '#b45309', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>
                 ⚠️ ध्यान दें: द्विभाषी ({data.b1_s3_bilingual || 0}) + केवल अंग्रेजी ({data.b1_s3_english_only || 0}) + केवल हिंदी ({data.b1_s3_hindi_only || 0}) = {p1TotalCalc} (कुल जारी: {data.b1_s3_total_issued || 0})
@@ -406,9 +537,10 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "0 0 12px" }}>{t.part2Desc}</p>
             <Grid cols={2}>
               <Num
-                label={t.part2TotalReceived}
+                label={`${t.part2TotalReceived} (स्वतः गणना)`}
                 value={data.b1_s4_total_received}
                 onChange={v => set("b1_s4_total_received", v)}
+                disabled
               />
               <Num
                 label={t.part2NoReplyNeeded}
@@ -429,6 +561,17 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
               />
             </Grid>
 
+            {toNum(data.b1_s4_english_reply) > 0 && (
+              <div style={{ marginTop: 10, padding: '8px 12px', background: '#fef2f2', color: '#dc2626', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>
+                ⚠️ नियम 5 का उल्लंघन: हिंदी में प्राप्त पत्रों के {data.b1_s4_english_reply} उत्तर अंग्रेजी में दिए गए (100% हिंदी में उत्तर अनिवार्य है)।
+              </div>
+            )}
+            {toNum(data.b1_s4_total_received) > 0 && toNum(data.b1_s4_english_reply) === 0 && (
+              <div style={{ marginTop: 10, display: 'inline-block', padding: '6px 12px', background: '#ecfdf5', color: '#065f46', borderRadius: 8, fontSize: 12.5, fontWeight: 700 }}>
+                ✓ नियम 5 अनुपालन: 100% (अंग्रेजी में कोई उत्तर नहीं)
+              </div>
+            )}
+
             {p2IsMismatch && (
               <div style={{ marginTop: 10, padding: '8px 12px', background: '#fffbeb', color: '#b45309', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>
                 ⚠️ ध्यान दें: हिंदी उत्तर ({data.b1_s4_hindi_reply || 0}) + अंग्रेजी उत्तर ({data.b1_s4_english_reply || 0}) + अपेक्षारहित ({data.b1_s4_no_reply_needed || 0}) = {p2TotalCalc} (कुल प्राप्त: {data.b1_s4_total_received || 0})
@@ -445,25 +588,39 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
           <SecCard title={t.part3Title} icon="✉️" color={SECTION_COLORS[4]}>
             <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "0 0 12px" }}>{t.part3Desc}</p>
             <TblInput
-              headers={["क्षेत्र", "अंग्रेजी में प्राप्त", "हिंदी में उत्तर", "अंग्रेजी में उत्तर", "उत्तर अपेक्षित नहीं"]}
+              headers={["क्षेत्र", "अंग्रेजी में प्राप्त (स्वतः)", "हिंदी में उत्तर", "अंग्रेजी में उत्तर", "उत्तर अपेक्षित नहीं"]}
               rows={[
-                [{ label: t.part3RegionA }, { key: "b1_s5_ka_total" }, { key: "b1_s5_ka_hindi_reply" }, { key: "b1_s5_ka_eng_reply" }, { key: "b1_s5_ka_no_reply" }],
-                [{ label: t.part3RegionB }, { key: "b1_s5_kha_total" }, { key: "b1_s5_kha_hindi_reply" }, { key: "b1_s5_kha_eng_reply" }, { key: "b1_s5_kha_no_reply" }],
+                [{ label: t.part3RegionA }, { key: "b1_s5_ka_total", readOnly: true }, { key: "b1_s5_ka_hindi_reply" }, { key: "b1_s5_ka_eng_reply" }, { key: "b1_s5_ka_no_reply" }],
+                [{ label: t.part3RegionB }, { key: "b1_s5_kha_total", readOnly: true }, { key: "b1_s5_kha_hindi_reply" }, { key: "b1_s5_kha_eng_reply" }, { key: "b1_s5_kha_no_reply" }],
               ]}
               data={data}
               onChange={set}
             />
+            {(toNum(data.b1_s5_ka_total) > 0 || toNum(data.b1_s5_kha_total) > 0) && (
+              <div style={{ marginTop: 10, display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12.5, fontWeight: 700 }}>
+                {toNum(data.b1_s5_ka_total) > 0 && (
+                  <div style={{ background: "#ecfdf5", padding: "6px 12px", borderRadius: 8, color: "#065f46" }}>
+                    'क' क्षेत्र हिंदी में उत्तर: {hindiPct(data.b1_s5_ka_hindi_reply, toNum(data.b1_s5_ka_hindi_reply) + toNum(data.b1_s5_ka_eng_reply))}
+                  </div>
+                )}
+                {toNum(data.b1_s5_kha_total) > 0 && (
+                  <div style={{ background: "#f0f9ff", padding: "6px 12px", borderRadius: 8, color: "#075985" }}>
+                    'ख' क्षेत्र हिंदी में उत्तर: {hindiPct(data.b1_s5_kha_hindi_reply, toNum(data.b1_s5_kha_hindi_reply) + toNum(data.b1_s5_kha_eng_reply))}
+                  </div>
+                )}
+              </div>
+            )}
           </SecCard>
 
           {/* Part 4: Originating Correspondence */}
           <SecCard title={t.part4Title} icon="📨" color={SECTION_COLORS[5]}>
             <p style={{ fontSize: 12.5, color: "var(--ink-2)", margin: "0 0 12px" }}>{t.part4Desc}</p>
             <TblInput
-              headers={["क्षेत्र", "हिंदी में", "अंग्रेजी में", "कुल"]}
+              headers={["क्षेत्र", "हिंदी में", "अंग्रेजी में", "कुल (स्वतः)"]}
               rows={[
-                [{ label: t.part4RegionA }, { key: "b1_s6_ka_hindi" }, { key: "b1_s6_ka_english" }, { key: "b1_s6_ka_total" }],
-                [{ label: t.part4RegionB }, { key: "b1_s6_kha_hindi" }, { key: "b1_s6_kha_english" }, { key: "b1_s6_kha_total" }],
-                [{ label: t.part4RegionC }, { key: "b1_s6_ga_hindi" }, { key: "b1_s6_ga_english" }, { key: "b1_s6_ga_total" }],
+                [{ label: t.part4RegionA }, { key: "b1_s6_ka_hindi" }, { key: "b1_s6_ka_english" }, { key: "b1_s6_ka_total", readOnly: true }],
+                [{ label: t.part4RegionB }, { key: "b1_s6_kha_hindi" }, { key: "b1_s6_kha_english" }, { key: "b1_s6_kha_total", readOnly: true }],
+                [{ label: t.part4RegionC }, { key: "b1_s6_ga_hindi" }, { key: "b1_s6_ga_english" }, { key: "b1_s6_ga_total", readOnly: true }],
               ]}
               data={data}
               onChange={set}
@@ -518,9 +675,11 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             </Grid>
             <Grid cols={2}>
               <Num
-                label={t.part5TotalPages}
+                label={`${t.part5TotalPages} (स्वतः गणना)`}
                 value={data.b1_s7_total_pages}
                 onChange={v => set("b1_s7_total_pages", v)}
+                step="0.5"
+                disabled
               />
               <Num
                 label={t.part5Eoffice}
@@ -560,6 +719,11 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
                 onChange={v => set("b1_s8_staff", v)}
               />
             </Grid>
+            {(toNum(data.b1_s8_officers) > 0 || toNum(data.b1_s8_staff) > 0) && (
+              <div style={{ marginTop: 10, display: 'inline-block', padding: '6px 12px', background: '#eef2ff', color: '#3730a3', borderRadius: 8, fontSize: 12.5, fontWeight: 700 }}>
+                👥 {t.part6TotalTrained}: {toNum(data.b1_s8_officers) + toNum(data.b1_s8_staff)}
+              </div>
+            )}
           </SecCard>
 
           {/* Part 7: OLIC (Rajbhasha Karyanvayan Samiti) */}
@@ -577,6 +741,7 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
                 label={t.part7MeetingDate}
                 value={data.b1_s9_meeting_date}
                 onChange={v => set("b1_s9_meeting_date", v)}
+                disabled={data.b1_s9_meeting_held === "नहीं"}
               />
             </Grid>
             <Grid cols={3}>
@@ -585,6 +750,7 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
                 value={data.b1_s9_agenda_hindi}
                 onChange={v => set("b1_s9_agenda_hindi", v)}
                 options={["हाँ", "नहीं"]}
+                disabled={data.b1_s9_meeting_held === "नहीं"}
               />
               <Num
                 label={t.part7SubCommittees}

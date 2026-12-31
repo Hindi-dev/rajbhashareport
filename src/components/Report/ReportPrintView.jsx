@@ -242,12 +242,12 @@ export const ReportPrintView = ({ report, onClose }) => {
               <td>{report.b1_cert_date || '—'}, {report.b1_cert_place || 'मुंबई'}</td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 700, background: 'var(--surface-2)' }}>हस्ताक्षरित PDF प्रमाण-पत्र</td>
+              <td style={{ fontWeight: 700, background: 'var(--surface-2)' }}>प्रमाण-पत्र घोषणा स्थिति</td>
               <td colSpan="3">
-                {report.certificate_pdf_name ? (
-                  <span style={{ color: '#047857', fontWeight: 700 }}>✓ संलग्न ({report.certificate_pdf_name})</span>
+                {report.b1_cert_agreed ? (
+                  <span style={{ color: '#047857', fontWeight: 700 }}>✓ डिजिटल रूप से सत्यापित एवं स्वीकृत</span>
                 ) : (
-                  <span style={{ color: '#047857', fontWeight: 700 }}>✓ डिजिटल रूप से हस्ताक्षरित एवं सत्यापित</span>
+                  <span style={{ color: '#b45309', fontWeight: 700 }}>—</span>
                 )}
               </td>
             </tr>

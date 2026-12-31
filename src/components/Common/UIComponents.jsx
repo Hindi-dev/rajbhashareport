@@ -7,10 +7,10 @@ export const Inp = ({ label, value, onChange, type = "text", disabled = false, p
   </div>
 );
 
-export const Num = ({ label, value, onChange, disabled = false }) => (
+export const Num = ({ label, value, onChange, disabled = false, step = "1" }) => (
   <div className="field">
     {label && <label className="field-label">{label}</label>}
-    <input type="number" min="0" step="1" value={value ?? ""} onChange={e => onChange(e.target.value)} disabled={disabled} className="input input--num" />
+    <input type="number" min="0" step={step} value={value ?? ""} onChange={e => onChange(e.target.value)} disabled={disabled} className="input input--num" />
   </div>
 );
 
@@ -61,7 +61,15 @@ export const TblInput = ({ headers, rows, data, onChange }) => (
             {row.map((cell, ci) => (
               <td key={ci}>
                 {cell.key ? (
-                  <input type={cell.type || "number"} min={0} value={data[cell.key] || ""} onChange={e => onChange(cell.key, e.target.value)} />
+                  <input
+                    type={cell.type || "number"}
+                    min={0}
+                    value={data[cell.key] ?? ""}
+                    onChange={e => onChange(cell.key, e.target.value)}
+                    readOnly={Boolean(cell.readOnly)}
+                    disabled={Boolean(cell.readOnly)}
+                    style={cell.readOnly ? { background: "#f1f5f9", fontWeight: 700, color: "#0f172a", cursor: "not-allowed" } : undefined}
+                  />
                 ) : (
                   <span style={{ padding: "5px 8px", display: "block", color: "var(--ink-2)", fontWeight: 650, whiteSpace: "nowrap" }}>{cell.label}</span>
                 )}
