@@ -70,6 +70,13 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
   const [submitting, setSubmitting] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState(null);
 
+  // Always scroll to top when opening the form or switching steps
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [step, initialData]);
+
   // Auto-save draft for new reports
   useEffect(() => {
     if (initialData || done) return;

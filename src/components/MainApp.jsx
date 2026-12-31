@@ -28,6 +28,12 @@ export const MainApp = () => {
   const { addToast } = useToast();
 
   React.useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [view, editingReport]);
+
+  React.useEffect(() => {
     if (profile) {
       if (viewInitialisedRole.current !== profile.role) {
         viewInitialisedRole.current = profile.role;
