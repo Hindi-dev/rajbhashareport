@@ -81,10 +81,7 @@ export function validateReport(data, { showPart2 = false } = {}) {
     errors.push(`भाग 8 (विशेष उपलब्धियां): अधिकतम 250 वर्ण ही मान्य हैं (वर्तमान: ${data.b1_s11_special_achievements.length} वर्ण)।`);
   }
 
-  // Part 9: Mandatory Certificate & Signed PDF Upload validation
-  if (!data.certificate_pdf_url) {
-    errors.push("भाग 9 (अनिवार्य प्रमाण-पत्र): हस्ताक्षरित एवं मुहरबंद घोषणा प्रमाण-पत्र की PDF अपलोड करना अनिवार्य है।");
-  }
+  // Part 9: Mandatory Certificate validation
   if (!data.b1_cert_agreed) {
     errors.push("भाग 9 (घोषणा): कृपया प्रमाण-पत्र घोषणा की सत्यता चेकबॉक्स को स्वीकार करें।");
   }

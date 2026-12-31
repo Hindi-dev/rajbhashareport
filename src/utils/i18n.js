@@ -28,7 +28,7 @@ export const translations = {
     stepPart1: "2. धारा 3(3) एवं नियम 5",
     stepPart2: "3. पत्राचार एवं टिप्पण",
     stepPart3: "4. कार्यशाला, राकास व उपलब्धियां",
-    stepPart4: "5. प्रमाण-पत्र व PDF अपलोड",
+    stepPart4: "5. अनिवार्य प्रमाण-पत्र",
     stepPreview: "6. समीक्षा एवं अंतिम प्रेषण",
 
     // Form Parts
@@ -94,8 +94,8 @@ export const translations = {
     part8CharCount: "वर्ण शेष:",
     part8Placeholder: "तिमाही के दौरान किए गए विशेष अथवा उल्लेखनीय राजभाषा कार्यों का संक्षिप्त विवरण लिखें (अधिकतम 250 वर्ण)...",
 
-    part9Title: "भाग 9: अनिवार्य प्रमाण-पत्र एवं हस्ताक्षरित PDF अपलोड",
-    part9Desc: "अध्यक्ष/विभागाध्यक्ष द्वारा हस्ताक्षरित एवं मुहरबंद घोषणा प्रमाण-पत्र अपलोड करना अनिवार्य है",
+    part9Title: "भाग 9: अनिवार्य प्रमाण-पत्र",
+    part9Desc: "अध्यक्ष/विभागाध्यक्ष द्वारा प्रमाण-पत्र विवरण भरना एवं घोषणा की पुष्टि करना अनिवार्य है",
     part9PdfUploadTitle: "हस्ताक्षरित एवं मुहरबंद प्रमाण-पत्र अपलोड करें (PDF अनिवार्य)",
     part9UploadBtn: "PDF फाइल चुनें",
     part9Dropzone: "हस्ताक्षरित PDF फाइल को यहाँ खींचें या क्लिक करके चुनें (अधिकतम 5 MB)",
@@ -150,7 +150,7 @@ export const translations = {
     stepPart1: "2. Sec 3(3) & Rule 5",
     stepPart2: "3. Letters & Notings",
     stepPart3: "4. Workshops & OLIC",
-    stepPart4: "5. Certificate & Upload",
+    stepPart4: "5. Mandatory Certificate",
     stepPreview: "6. Review & Submit",
 
     // Form Parts
@@ -216,8 +216,8 @@ export const translations = {
     part8CharCount: "Characters remaining:",
     part8Placeholder: "Enter brief description of notable or innovative Rajbhasha initiatives (max 250 characters)...",
 
-    part9Title: "Part 9: Mandatory Certificate & Signed PDF Upload",
-    part9Desc: "Signed and stamped declaration certificate must be uploaded before final submission",
+    part9Title: "Part 9: Mandatory Certificate",
+    part9Desc: "Filling out the declaration certificate details and affirming authenticity is mandatory before submission",
     part9PdfUploadTitle: "Upload Signed & Stamped Certificate (PDF Mandatory)",
     part9UploadBtn: "Select PDF File",
     part9Dropzone: "Drag and drop the signed PDF certificate here or click to browse (Max 5 MB)",

@@ -3,7 +3,6 @@ import { EMPTY_FORM, DEFAULT_OFFICE_DETAILS, QUARTERS, YEARS, SECTION_COLORS, is
 import { validateReport, hindiPct } from '../../utils/helpers';
 import { useAuth } from '../../hooks/useAuth';
 import { Inp, Num, Radio, SecCard, Grid, TblInput } from '../Common/UIComponents';
-import { PdfCertificateUploader } from './PdfCertificateUploader';
 import { translations } from '../../utils/i18n';
 
 export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sections = [], defaultLang = 'hi' }) => {
@@ -76,23 +75,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
   // Tippan pages total
   const p5PagesTotal = (parseFloat(data.b1_s7_hindi_pages) || 0) + (parseFloat(data.b1_s7_eng_pages) || 0);
 
-  const handlePdfUploadSuccess = (pdfMeta) => {
-    setData(d => ({
-      ...d,
-      ...pdfMeta
-    }));
-  };
-
-  const handlePdfRemove = () => {
-    setData(d => ({
-      ...d,
-      certificate_pdf_url: "",
-      certificate_pdf_name: "",
-      certificate_pdf_size: 0,
-      certificate_pdf_uploaded_at: ""
-    }));
-  };
-
   const handleSubmit = async () => {
     if (validationErrors.length > 0) return;
     setSubmitting(true);
@@ -148,7 +130,7 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
             पावती संख्या: {data.ackId}
           </div>
           <p style={{ color: "var(--ink-2)", fontSize: 13, marginTop: 8 }}>
-            हस्ताक्षरित प्रमाण-पत्र (PDF) सुरक्षित रूप से संग्रहीत कर लिया गया है।
+            अनिवार्य प्रमाण-पत्र विवरण सुरक्षित रूप से संग्रहीत कर लिया गया है।
           </p>
           <div style={{ marginTop: 24 }}>
             <button type="button" className="btn btn-ghost" onClick={onCancel}>← वापस डैशबोर्ड पर जाएँ</button>
@@ -736,24 +718,6 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
               />
               {t.part9AgreeCheckbox}
             </label>
-
-            {/* Dedicated PDF Certificate Uploader Component */}
-            <div style={{ marginTop: 24 }}>
-              <label className="field-label" style={{ fontSize: 13.5, fontWeight: 800, color: "var(--ink)" }}>
-                {t.part9PdfUploadTitle} <span style={{ color: "#dc2626" }}>*</span>
-              </label>
-              <PdfCertificateUploader
-                pdfUrl={data.certificate_pdf_url}
-                pdfName={data.certificate_pdf_name}
-                pdfSize={data.certificate_pdf_size}
-                ackId={data.ackId}
-                year={data.year}
-                quarter={data.quarter}
-                onUploadSuccess={handlePdfUploadSuccess}
-                onRemove={handlePdfRemove}
-                lang={lang}
-              />
-            </div>
           </SecCard>
         </div>
       )}
@@ -783,13 +747,11 @@ export const ReportForm = ({ initialData, onSave, onCancel, reports = [], sectio
               <div><strong>तिमाही एवं वर्ष:</strong> {quarterLabel(data.quarter)} · वर्ष {data.year}</div>
               <div><strong>पावती सं. (Ack ID):</strong> {data.ackId}</div>
               <div>
-                <strong>हस्ताक्षरित PDF प्रमाण-पत्र:</strong>{" "}
-                {data.certificate_pdf_url ? (
-                  <span style={{ color: "#047857", fontWeight: 700 }}>
-                    ✓ अपलोड किया गया ({data.certificate_pdf_name || "certificate.pdf"})
-                  </span>
+                <strong>अनिवार्य प्रमाण-पत्र घोषणा:</strong>{" "}
+                {data.b1_cert_agreed ? (
+                  <span style={{ color: "#047857", fontWeight: 700 }}>✓ प्रमाणित एवं स्वीकृत</span>
                 ) : (
-                  <span style={{ color: "#dc2626", fontWeight: 700 }}>✗ अपलोड नहीं किया गया (अनिवार्य)</span>
+                  <span style={{ color: "#dc2626", fontWeight: 700 }}>✗ घोषणा स्वीकृत नहीं की गई</span>
                 )}
               </div>
               <div>
